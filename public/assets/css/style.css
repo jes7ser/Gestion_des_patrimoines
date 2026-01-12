@@ -1,0 +1,51 @@
+/* assets/css/style.css */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.login-container {
+    max-width: 400px;
+    margin: 100px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.sidebar {
+    height: 100vh;
+    background-color: #343a40;
+    color: white;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    color: #adb5bd;
+    text-decoration: none;
+    display: block;
+    padding: 10px 20px;
+}
+
+.sidebar a:hover, .sidebar a.active {
+    color: white;
+    background-color: #495057;
+}
+
+.main-content {
+    padding: 20px;
+}
+
+.card-box {
+    background: white;
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.status-disponible { color: green; font-weight: bold; }
+.status-loue { color: orange; font-weight: bold; }
+.status-vendu { color: red; font-weight: bold; }
+.status-hors_service { color: gray; font-weight: bold; }
