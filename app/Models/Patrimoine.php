@@ -66,5 +66,18 @@ class Patrimoine extends Model {
                 ORDER BY h.date_action DESC LIMIT 100";
         return $this->query($sql)->fetchAll();
     }
+
+    public function getMonthlyActivity() {
+        $sql = "SELECT 
+                    DATE_FORMAT(date_action, '%Y-%m') as mois,
+                    action,
+                    COUNT(*) as count
+                FROM historique_patrimoine
+                WHERE action IN ('VENTE', 'LOCATION')
+                AND date_action >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
+                GROUP BY mois, action
+                ORDER BY mois ASC";
+        return $this->query($sql)->fetchAll();
+    }
 }
 ?>

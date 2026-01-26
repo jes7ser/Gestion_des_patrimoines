@@ -1,6 +1,9 @@
-            </div> <!-- End Main Col -->
-    </div> <!-- End Row -->
-</div> <!-- End Container -->
+        <?php if (!isLoggedIn()): ?>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+        </div> <!-- End Main Content / App Container -->
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

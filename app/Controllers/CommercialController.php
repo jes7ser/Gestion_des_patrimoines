@@ -20,13 +20,44 @@ class CommercialController {
         } else {
             $clients = $this->clientModel->getAll();
         }
+
+        if (isset($_GET['ajax'])) {
+             // Return only rows
+             foreach ($clients as $c) {
+                 $id = $c['id'];
+                 $nom = sanitize($c['nom']);
+                 $prenom = sanitize($c['prenom']);
+                 $cin = sanitize($c['cin']);
+                 $tel = sanitize($c['telephone']);
+                 $email = sanitize($c['email']);
+                 $baseUrl = BASE_URL;
+
+                 echo "<tr>
+                    <td>{$nom}</td>
+                    <td>{$prenom}</td>
+                    <td>{$cin}</td>
+                    <td>{$tel}</td>
+                    <td>{$email}</td>
+                    <td>
+                        <a href='{$baseUrl}index.php?page=clients&action=edit&id={$id}' class='btn btn-sm btn-warning'><i class='fas fa-edit'></i></a>
+                        <a href='{$baseUrl}index.php?page=clients&action=delete&id={$id}' class='btn btn-sm btn-danger' onclick='return confirm(\"Confirmer l\'archivage ?\")'><i class='fas fa-trash'></i></a>
+                    </td>
+                 </tr>";
+             }
+             exit;
+        }
+
         view('agent/clients', ['clients' => $clients, 'search' => $search]);
     }
 
     public function addClient() {
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if ($this->clientModel->findByCin($_POST['cin'])) {
+            if (!preg_match('/^\d{8}$/', $_POST['cin'])) {
+                $error = "Le CIN doit contenir 8 chiffres.";
+            } elseif (!empty($_POST['telephone']) && !preg_match('/^\d{8}$/', $_POST['telephone'])) {
+                 $error = "Le téléphone doit contenir 8 chiffres.";
+            } elseif ($this->clientModel->findByCin($_POST['cin'])) {
                 $error = "CIN existant.";
             } else {
                 $this->clientModel->create($_POST);
@@ -43,11 +74,26 @@ class CommercialController {
         
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->clientModel->update($id, $_POST);
-            setFlash('success', "Client modifié.");
-            redirect('clients');
+            if (!preg_match('/^\d{8}$/', $_POST['cin'])) {
+                $error = "Le CIN doit contenir 8 chiffres.";
+            } elseif (!empty($_POST['telephone']) && !preg_match('/^\d{8}$/', $_POST['telephone'])) {
+                 $error = "Le téléphone doit contenir 8 chiffres.";
+            } else {
+                 $this->clientModel->update($id, $_POST);
+                 setFlash('success', "Client modifié.");
+                 redirect('clients');
+            }
         }
         view('agent/client_form', ['client' => $client, 'error' => $error]);
+    }
+
+    public function deleteClient() {
+        $id = (int)$_GET['id'];
+        if ($id) {
+            $this->clientModel->archive($id);
+            setFlash('success', "Client archivé.");
+        }
+        redirect('clients');
     }
 
     // --- Sales ---
@@ -112,13 +158,39 @@ class CommercialController {
             try {
                 // Prepare Transaction Data in Correct Order for SQL
                 // SQL: patrimoine_id, client_id, agent_id, date_debut, date_fin, duree, type_duree, loyer_total, statut, reference_bon
+                $dateDebut = new DateTime($_POST['date_debut']);
+                $dateFin = new DateTime($_POST['date_fin']);
+                
+                // Fallback Calculation if JS inactive
+                $duree = !empty($_POST['duree']) ? (int)$_POST['duree'] : 0;
+                
+                if ($duree <= 0) {
+                     // Calculate difference in months
+                     $interval = $dateDebut->diff($dateFin);
+                     $months = ($interval->y * 12) + $interval->m;
+                     if ($interval->d < 0) $months--; // Adjust roughly
+                     
+                     // Adjust based on type if needed, but 'duree' usually means 'how many periods' or 'how many months'?
+                     // The logic below (Line 132: amount / duree) implies 'duree' is the NUMBER OF INSTALLMENTS (Périodes).
+                     // If type is MONTHLY, duree = months.
+                     // If type is ANNUELLE, duree = years.
+                     
+                     switch($_POST['type_duree']) {
+                         case 'MENSUELLE': $duree = $months; break;
+                         case 'TRIMESTRIELLE': $duree = floor($months / 3); break;
+                         case 'SEMESTRIELLE': $duree = floor($months / 6); break;
+                         case 'ANNUELLE': $duree = floor($months / 12); break;
+                     }
+                     if ($duree < 1) $duree = 1; // Minimum 1 period
+                }
+
                 $data = [
                     $pid,
                     $_POST['client_id'],
                     $_SESSION['user_id'],
                     $_POST['date_debut'],
                     $_POST['date_fin'],
-                    $_POST['duree'],
+                    $duree,
                     $_POST['type_duree'],
                     $_POST['loyer_total'],
                     'EN_COURS',
@@ -129,9 +201,9 @@ class CommercialController {
                 
                 // Gen Payments
                 $date = new DateTime($_POST['date_debut']);
-                $amount = $_POST['loyer_total'] / $_POST['duree'];
+                $amount = (float)$_POST['loyer_total'] / $duree;
                 
-                for($i=1; $i<=$_POST['duree']; $i++) {
+                for($i=1; $i<=$duree; $i++) {
                     $this->transactionModel->createPayment([
                         $lid,
                         "Période $i",

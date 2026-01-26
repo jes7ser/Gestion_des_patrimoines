@@ -81,5 +81,10 @@ class AdminController {
         }
         redirect('admin', ['action' => 'agents']);
     }
+
+    public function history() {
+        $logs = $this->patrimoineModel->getGlobalHistory();
+        view('admin/history', ['logs' => $logs]);
+    }
 }
 ?>

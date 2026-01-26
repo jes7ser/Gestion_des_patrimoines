@@ -1,51 +1,363 @@
 /* assets/css/style.css */
 
+:root {
+    /* Color Palette - Premium Glassmorphism */
+    --primary-color: #4361ee;
+    --secondary-color: #3f37c9;
+    --accent-color: #4895ef;
+    --success-color: #4cc9f0;
+    --danger-color: #f72585;
+    --warning-color: #fca311;
+    --text-dark: #2b2d42;
+    --text-light: #f8f9fa;
+    --text-muted: #6c757d;
+
+    /* Glass Effect Variables */
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.5);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    --glass-blur: blur(10px);
+
+    /* Sidebar specific */
+    --sidebar-bg: rgba(43, 45, 66, 0.85);
+    /* Darker glass for contrast */
+    --sidebar-width: 260px;
+}
+
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+    background-attachment: fixed;
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-top: 60px;
+    /* Space for fixed navbar */
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Glass Container Utilities */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 15px;
+    box-shadow: var(--glass-shadow);
 }
 
 .login-container {
     max-width: 400px;
-    margin: 100px auto;
-    padding: 20px;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    margin: 80px auto;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    animation: fadeInUp 0.8s ease;
+    border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
+/* Navbar Modernization */
+.navbar {
+    background: var(--sidebar-bg) !important;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    position: fixed;
+    top: 0;
+    width: 100%;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 1.2rem;
+}
+
+/* Sidebar Modernization */
 .sidebar {
-    height: 100vh;
-    background-color: #343a40;
-    color: white;
+    height: calc(100vh - 56px);
+    /* Adjust for navbar height (approx 56px) */
+    position: fixed;
+    top: 56px;
+    /* Below navbar */
+    left: 0;
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    backdrop-filter: blur(10px);
     padding-top: 20px;
+    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.05);
+    z-index: 900;
+    transition: all 0.3s ease;
 }
 
 .sidebar a {
-    color: #adb5bd;
+    color: rgba(255, 255, 255, 0.7);
     text-decoration: none;
     display: block;
-    padding: 10px 20px;
+    padding: 12px 25px;
+    margin: 5px 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+    font-weight: 500;
 }
 
-.sidebar a:hover, .sidebar a.active {
+.sidebar a i {
+    width: 25px;
+    text-align: center;
+}
+
+.sidebar a:hover {
     color: white;
-    background-color: #495057;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(5px);
 }
 
+.sidebar a.active {
+    background: var(--primary-color);
+    color: white;
+    box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);
+}
+
+/* Main Content Area */
 .main-content {
-    padding: 20px;
+    margin-left: var(--sidebar-width);
+    /* Push content right */
+    padding: 30px;
+    animation: fadeIn 0.8s ease;
 }
 
+/* Cards Modernization */
 .card-box {
-    background: white;
-    border-radius: 5px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.status-disponible { color: green; font-weight: bold; }
-.status-loue { color: orange; font-weight: bold; }
-.status-vendu { color: red; font-weight: bold; }
-.status-hors_service { color: gray; font-weight: bold; }
+.card-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2);
+}
+
+.card-box h3,
+.card-box h4 {
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--secondary-color);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 50px;
+    /* Pill shape */
+    padding: 8px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+    background: linear-gradient(45deg, var(--accent-color), var(--primary-color));
+}
+
+.btn-success {
+    background: linear-gradient(45deg, #11998e, #38ef7d);
+    box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
+}
+
+.btn-danger {
+    background: linear-gradient(45deg, #FF416C, #FF4B2B);
+    box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3);
+}
+
+/* Tables */
+.table {
+    --bs-table-bg: transparent;
+    color: var(--text-dark);
+}
+
+.table thead th {
+    border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+    color: var(--secondary-color);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-disponible {
+    background-color: rgba(56, 239, 125, 0.2);
+    color: #1a9e52;
+}
+
+.status-loue {
+    background-color: rgba(252, 163, 17, 0.2);
+    color: #d18200;
+}
+
+.status-vendu {
+    background-color: rgba(255, 75, 43, 0.2);
+    color: #c92a2a;
+}
+
+.status-hors_service {
+    background-color: rgba(108, 117, 125, 0.2);
+    color: #495057;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    background-color: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(206, 212, 218, 0.5);
+    border-radius: 10px;
+    padding: 10px 15px;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.15);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        top: 0;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .navbar-toggler {
+        border: none;
+        outline: none;
+    }
+}
+
+/* Modal Glassmorphism */
+.modal-content {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.modal-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.modal-backdrop.show {
+    opacity: 0.7;
+    backdrop-filter: blur(5px);
+}
+
+
+/* Chart Utilities */
+.chart-area {
+    position: relative;
+    height: 20rem;
+    /* Fixed height for line chart */
+    width: 100%;
+}
+
+.chart-pie {
+    position: relative;
+    height: 18rem;
+    /* Fixed height for pie chart */
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .chart-area {
+        height: 25rem;
+    }
+}

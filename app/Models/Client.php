@@ -4,12 +4,16 @@
 class Client extends Model {
 
     public function getAll() {
-        return $this->query("SELECT * FROM clients ORDER BY id DESC")->fetchAll();
+        return $this->query("SELECT * FROM clients WHERE is_archived = 0 ORDER BY id DESC")->fetchAll();
     }
 
     public function search($term) {
         $term = "%$term%";
-        return $this->query("SELECT * FROM clients WHERE nom LIKE ? OR prenom LIKE ? OR cin LIKE ? ORDER BY nom", [$term, $term, $term])->fetchAll();
+        return $this->query("SELECT * FROM clients WHERE (nom LIKE ? OR prenom LIKE ? OR cin LIKE ?) AND is_archived = 0 ORDER BY nom", [$term, $term, $term])->fetchAll();
+    }
+
+    public function archive($id) {
+        return $this->query("UPDATE clients SET is_archived = 1 WHERE id = ?", [$id]);
     }
 
     public function findById($id) {
@@ -31,6 +35,10 @@ class Client extends Model {
         $params = array_values($data);
         $params[] = $id;
         return $this->query($sql, $params);
+    }
+
+    public function delete($id) {
+        return $this->query("DELETE FROM clients WHERE id = ?", [$id]);
     }
 }
 ?>

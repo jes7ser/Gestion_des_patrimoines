@@ -81,5 +81,7 @@ class Transaction extends Model {
     public function pay($id, $mode) {
         return $this->query("UPDATE paiements SET statut = 'PAYE', date_paiement = NOW(), mode_paiement = ? WHERE id = ?", [$mode, $id]);
     }
+
+
 }
 ?>

@@ -20,11 +20,11 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">CIN *</label>
-                        <input type="text" class="form-control" name="cin" value="<?php echo isset($client) ? sanitize($client['cin']) : ''; ?>" required>
+                        <input type="text" class="form-control" name="cin" value="<?php echo isset($client) ? sanitize($client['cin']) : ''; ?>" required pattern="\d{8}" maxlength="8" minlength="8" title="Le CIN doit contenir 8 chiffres">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Téléphone</label>
-                        <input type="text" class="form-control" name="telephone" value="<?php echo isset($client) ? sanitize($client['telephone']) : ''; ?>">
+                        <input type="text" class="form-control" name="telephone" value="<?php echo isset($client) ? sanitize($client['telephone']) : ''; ?>" pattern="\d{8}" maxlength="8" title="Le téléphone doit contenir 8 chiffres">
                     </div>
                 </div>
                 <div class="mb-3">

@@ -10,12 +10,10 @@ class AgentController {
 
     public function dashboard() {
         $stats = $this->patrimoineModel->stats();
-        view('agent/dashboard', ['stats' => $stats]);
+        $activity = $this->patrimoineModel->getMonthlyActivity();
+        view('agent/dashboard', ['stats' => $stats, 'activity' => $activity]);
     }
 
-    public function history() {
-        $logs = $this->patrimoineModel->getGlobalHistory();
-        view('agent/history', ['logs' => $logs]);
-    }
+
 }
 ?>

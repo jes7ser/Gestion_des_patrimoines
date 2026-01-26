@@ -65,6 +65,7 @@ switch ($page) {
         $controller = new CommercialController();
         if ($action == 'add') $controller->addClient();
         elseif ($action == 'edit') $controller->editClient();
+        elseif ($action == 'delete') $controller->deleteClient();
         else $controller->clients();
         break;
     case 'ventes':
@@ -86,8 +87,8 @@ switch ($page) {
         else $controller->index();
         break;
     case 'historique':
-        requireLogin();
-        $controller = new AgentController();
+        requireAdmin();
+        $controller = new AdminController();
         $controller->history();
         break;
     default:
