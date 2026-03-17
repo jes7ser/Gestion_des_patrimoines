@@ -30,6 +30,20 @@ class PatrimoineController {
         view('agent/patrimoine_view', ['p' => $p, 'history' => $history, 'transaction' => $transaction]);
     }
 
+    private function getBaseData($post) {
+        return [
+            $post['nom'],
+            $post['type'],
+            $post['adresse'],
+            $post['quartier'],
+            $post['surface'],
+            $post['prix_base'],
+            $post['description'],
+            $post['date_acquisition'] ?: null,
+            $post['valeur_estimee'] ?: null
+        ];
+    }
+
     public function add() {
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -37,22 +51,7 @@ class PatrimoineController {
                 $error = "Champs obligatoires manquants.";
             } else {
                 try {
-                    // Prepare data in exact order for Model::create
-                    // SQL: code, nom, type, adresse, quartier, surface, prix, desc, date, valeur, agent
-                    $data = [
-                        $_POST['code_patrimoine'],
-                        $_POST['nom'],
-                        $_POST['type'],
-                        $_POST['adresse'],
-                        $_POST['quartier'],
-                        $_POST['surface'],
-                        $_POST['prix_base'],
-                        $_POST['description'],
-                        $_POST['date_acquisition'] ?: null,
-                        $_POST['valeur_estimee'] ?: null,
-                        $_SESSION['user_id'] // agent_responsable_id
-                    ];
-
+                    $data = array_merge([$_POST['code_patrimoine']], $this->getBaseData($_POST), [$_SESSION['user_id']]);
                     $id = $this->patrimoineModel->create($data);
                     $this->patrimoineModel->addHistory($id, 'CREATION', $_SESSION['user_id'], 'Création du patrimoine');
                     setFlash('success', "Patrimoine ajouté.");
@@ -72,21 +71,7 @@ class PatrimoineController {
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              try {
-                // Prepare data for Model::update
-                // SQL: nom, type, adresse, quartier, surface, prix, desc, date, valeur, etat
-                $data = [
-                    $_POST['nom'],
-                    $_POST['type'],
-                    $_POST['adresse'],
-                    $_POST['quartier'],
-                    $_POST['surface'],
-                    $_POST['prix_base'],
-                    $_POST['description'],
-                    $_POST['date_acquisition'] ?: null,
-                    $_POST['valeur_estimee'] ?: null,
-                    $_POST['etat']
-                ];
-
+                $data = array_merge($this->getBaseData($_POST), [$_POST['etat']]);
                 $this->patrimoineModel->update($id, $data);
                 $this->patrimoineModel->addHistory($id, 'MODIFICATION', $_SESSION['user_id'], 'Mise à jour');
                 setFlash('success', "Patrimoine modifié.");

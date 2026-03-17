@@ -67,11 +67,13 @@ class Transaction extends Model {
                 JOIN locations l ON p.location_id = l.id 
                 JOIN clients c ON l.client_id = c.id ";
         
+        $params = [];
         if ($filter != 'ALL') {
-            $sql .= "WHERE p.statut = '$filter' ";
+            $sql .= "WHERE p.statut = ? ";
+            $params[] = $filter;
         }
         $sql .= "ORDER BY p.date_echeance ASC";
-        return $this->query($sql)->fetchAll();
+        return $this->query($sql, $params)->fetchAll();
     }
 
     public function getRentalPayments($rental_id) {

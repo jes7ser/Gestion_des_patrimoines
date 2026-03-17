@@ -50,16 +50,24 @@ class CommercialController {
         view('agent/clients', ['clients' => $clients, 'search' => $search]);
     }
 
+    private function validateClientData($data) {
+        if (!preg_match('/^\d{8}$/', $data['cin'])) {
+            return "Le CIN doit contenir 8 chiffres.";
+        }
+        if (!empty($data['telephone']) && !preg_match('/^\d{8}$/', $data['telephone'])) {
+            return "Le téléphone doit contenir 8 chiffres.";
+        }
+        return null;
+    }
+
     public function addClient() {
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!preg_match('/^\d{8}$/', $_POST['cin'])) {
-                $error = "Le CIN doit contenir 8 chiffres.";
-            } elseif (!empty($_POST['telephone']) && !preg_match('/^\d{8}$/', $_POST['telephone'])) {
-                 $error = "Le téléphone doit contenir 8 chiffres.";
-            } elseif ($this->clientModel->findByCin($_POST['cin'])) {
+            $error = $this->validateClientData($_POST);
+            if (!$error && $this->clientModel->findByCin($_POST['cin'])) {
                 $error = "CIN existant.";
-            } else {
+            }
+            if (!$error) {
                 $this->clientModel->create($_POST);
                 setFlash('success', "Client ajouté.");
                 redirect('clients');
@@ -74,11 +82,8 @@ class CommercialController {
         
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!preg_match('/^\d{8}$/', $_POST['cin'])) {
-                $error = "Le CIN doit contenir 8 chiffres.";
-            } elseif (!empty($_POST['telephone']) && !preg_match('/^\d{8}$/', $_POST['telephone'])) {
-                 $error = "Le téléphone doit contenir 8 chiffres.";
-            } else {
+            $error = $this->validateClientData($_POST);
+            if (!$error) {
                  $this->clientModel->update($id, $_POST);
                  setFlash('success', "Client modifié.");
                  redirect('clients');
